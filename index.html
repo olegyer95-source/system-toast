@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Collapsed stack + Clear all</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#26264f; --ink:#1e1e3f; --muted:#6b7280; --muted-2:#9aa0ad;
+    --line:#e6e8ef; --line-2:#eef0f5; --bg:#f4f5f9; --card:#fff;
+    --blue:#3a6df0; --red:#e5484d; --red-line:#f6c6c8; --red-ink:#a0242a;
+    --shadow:0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --toast-shadow:0 6px 20px rgba(16,24,40,.16);
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.45;}
+  .wrap{max-width:980px; margin:0 auto; padding:40px 24px 80px}
+  .eyebrow{font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted-2); margin:0 0 8px}
+  h1{font-size:24px; font-weight:700; margin:0 0 12px; letter-spacing:-.01em}
+  .lede{font-size:14.5px; color:var(--muted); max-width:720px; margin:0 0 8px}
+  .lede b{color:var(--ink); font-weight:600}
+  .hint{font-size:12.5px; color:var(--muted-2); margin:0 0 22px}
+
+  .mock{position:relative; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); overflow:hidden; min-height:440px}
+  .mock-top{background:var(--navy); color:#fff; padding:10px 18px; font-size:12.5px; display:flex; align-items:center; gap:8px}
+  .mock-top .crumb{opacity:.7}.mock-top .sep{opacity:.4}
+  .mock-body{padding:22px 26px; position:relative}
+  .mock-title{font-size:20px; font-weight:700; margin:0 0 18px}
+
+  .step{display:flex; gap:14px; margin-bottom:16px}
+  .step .num{flex:0 0 auto; width:24px; height:24px; border-radius:50%; border:1.5px solid var(--navy); color:var(--navy); font-size:12.5px; font-weight:700; display:flex; align-items:center; justify-content:center}
+  .step .lbl{font-size:14px; font-weight:600}
+  .step .lbl span{font-weight:400; color:var(--muted)}
+  .fieldrow{display:flex; align-items:center; gap:16px; margin:8px 0}
+  .fieldrow label{flex:0 0 84px; font-size:13.5px}
+  .selectbox{flex:1; max-width:340px; height:36px; border:1px solid var(--line); border-radius:8px; background:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 12px; font-size:13.5px; color:var(--muted-2)}
+  .selectbox::after{content:'⌄'; color:var(--muted-2)}
+  .filepick{display:flex; align-items:center; max-width:400px; margin-top:6px}
+  .filepick .fname{flex:1; height:36px; border:1px solid var(--line); border-right:0; border-radius:8px 0 0 8px; display:flex; align-items:center; padding:0 12px; font-size:13.5px; color:var(--muted-2)}
+  .filepick .fbtn{height:36px; padding:0 16px; background:#e9ebf2; color:var(--navy); font-size:12px; font-weight:700; border-radius:0 8px 8px 0; display:flex; align-items:center}
+  .btn{border:0; cursor:pointer; font-family:inherit; font-weight:700; border-radius:8px}
+  .btn-primary{background:var(--navy); color:#fff; height:40px; padding:0 22px; font-size:13px; width:100%; margin-top:14px; letter-spacing:.03em}
+
+  /* toast region: CENTERED at top */
+  .toastzone{position:absolute; top:16px; left:50%; transform:translateX(-50%); width:340px; z-index:30}
+
+  .ghead{display:flex; align-items:center; gap:8px; background:var(--navy); color:#fff; border-radius:9px; padding:7px 10px; margin-bottom:8px; box-shadow:var(--toast-shadow)}
+  .ghead .gc{font-size:12px; font-weight:700; flex:1}
+  .ghead .gc small{font-weight:500; opacity:.7}
+  .ghead button{border:0; background:rgba(255,255,255,.14); color:#fff; font-family:inherit; font-weight:700; font-size:11px; border-radius:6px; padding:5px 10px; cursor:pointer; transition:background .15s}
+  .ghead button:hover{background:rgba(255,255,255,.26)}
+  .ghead button:focus-visible{outline:2px solid #fff; outline-offset:1px}
+
+  .toast{background:#fff; border:1px solid var(--line); border-left:4px solid var(--red); border-radius:10px; box-shadow:var(--toast-shadow); padding:11px 12px 11px 13px; display:flex; gap:10px; position:relative}
+  .toast .ico{flex:0 0 auto; margin-top:1px}
+  .toast .c{flex:1; min-width:0}
+  .toast .ttl{font-size:12.5px; font-weight:700; color:var(--red-ink); margin-bottom:2px}
+  .toast .msg{font-size:12.5px; color:#5b3a3c; line-height:1.4}
+  .toast .x{position:absolute; top:8px; right:9px; width:18px; height:18px; border:0; background:none; cursor:pointer; color:var(--muted-2); font-size:15px; line-height:1; border-radius:4px}
+  .toast .x:hover{background:#f1f2f6; color:var(--ink)}
+  .rowtag{display:inline-block; font-size:10px; font-weight:700; color:#fff; background:#cf4045; border-radius:4px; padding:1px 6px; margin-right:6px; vertical-align:1px}
+
+  /* collapsed by default; expands on hover/focus of the group */
+  .stack{position:relative; height:80px; transition:height .18s ease}
+  .stack .toast{position:absolute; left:0; right:0; transition:transform .18s ease, opacity .18s ease, top .18s ease}
+  .stack .toast:nth-child(1){top:0; z-index:3}
+  .stack .toast:nth-child(2){top:9px; transform:scale(.965); z-index:2; opacity:.92}
+  .stack .toast:nth-child(3){top:17px; transform:scale(.93); z-index:1; opacity:.82}
+  .stack .toast:nth-child(n+4){opacity:0}
+
+  .toastzone:hover .stack, .toastzone:focus-within .stack{height:auto}
+  .toastzone:hover .stack .toast, .toastzone:focus-within .stack .toast{
+    position:relative; top:auto; transform:none; opacity:1; margin-bottom:8px;
+  }
+  .toastzone:hover .stack .toast:last-child, .toastzone:focus-within .stack .toast:last-child{margin-bottom:0}
+
+  @media(max-width:640px){ .toastzone{position:static; transform:none; width:auto; margin-bottom:14px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Update Items · System toast</p>
+  <h1>Collapsed stack + Clear all</h1>
+  <p class="lede">Errors stack into one compact, centered group instead of covering the form. <b>Hover the group</b> to open the full list; <b>Clear all</b> dismisses them.</p>
+  <p class="hint">Try it: move the cursor over the stack to expand it, and click Clear all (it just closes the group — no message).</p>
+
+  <div class="mock">
+    <div class="mock-top"><span class="crumb">Dashboard</span><span class="sep">›</span><span>Item Management</span></div>
+    <div class="mock-body">
+      <div class="mock-title">Update Items</div>
+
+      <div class="step"><div class="num">1</div><div><div class="lbl">Download <span>a template file.</span></div>
+        <div class="fieldrow"><label>Category</label><div class="selectbox">Select</div></div>
+        <div class="fieldrow"><label>Country</label><div class="selectbox">Select</div></div>
+        <div class="fieldrow"><label>Supplier</label><div class="selectbox">Select</div></div></div></div>
+
+      <div class="step"><div class="num">2</div><div><div class="lbl" style="margin-top:3px">Open the downloaded file and fill in the template.</div></div></div>
+
+      <div class="step"><div class="num">3</div><div><div class="lbl">Select <span>the updated catalog to import.</span></div>
+        <div class="filepick"><div class="fname">items-update.xlsx</div><div class="fbtn">SELECT</div></div></div></div>
+
+      <button class="btn btn-primary">SUBMIT</button>
+    </div>
+
+    <!-- toast group, centered. Only Clear all. Expands on hover. -->
+    <div class="toastzone" id="zone">
+      <div class="ghead">
+        <span class="gc">5 import errors <small>· rows 2, 3</small></span>
+        <button onclick="clearAll()">Clear all</button>
+      </div>
+      <div class="stack" id="stack">
+        <div class="toast"><span class="ico"></span><div class="c"><div class="ttl">Missing value</div><div class="msg"><span class="rowtag">Row 2</span>Name is missing or invalid.</div></div><button class="x" onclick="this.closest('.toast').remove()">×</button></div>
+        <div class="toast"><span class="ico"></span><div class="c"><div class="ttl">Missing value</div><div class="msg"><span class="rowtag">Row 2</span>SKU is missing.</div></div><button class="x" onclick="this.closest('.toast').remove()">×</button></div>
+        <div class="toast"><span class="ico"></span><div class="c"><div class="ttl">Invalid type</div><div class="msg"><span class="rowtag">Row 2,3</span>Item type isn't valid.</div></div><button class="x" onclick="this.closest('.toast').remove()">×</button></div>
+        <div class="toast"><span class="ico"></span><div class="c"><div class="ttl">Currency</div><div class="msg"><span class="rowtag">Row 3</span>Currency name not recognized.</div></div><button class="x" onclick="this.closest('.toast').remove()">×</button></div>
+        <div class="toast"><span class="ico"></span><div class="c"><div class="ttl">Category / Country</div><div class="msg"><span class="rowtag">Row 3</span>Name or code not recognized.</div></div><button class="x" onclick="this.closest('.toast').remove()">×</button></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const warn=(c='#cf4045',s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><path d="M12 3.5 22 20H2L12 3.5Z" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4" stroke="${c}" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.2" fill="${c}"/></svg>`;
+  document.querySelectorAll('.ico').forEach(e=>e.innerHTML=warn());
+  function clearAll(){ document.getElementById('zone').remove(); }
+</script>
+</body>
+</html>
